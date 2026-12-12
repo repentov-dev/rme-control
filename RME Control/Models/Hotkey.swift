@@ -99,7 +99,8 @@ struct Hotkey: Codable, Equatable, Hashable {
 }
 
 /// Действия, которые можно повесить на горячие клавиши.
-/// Аппаратные клавиши громкости работают всегда; эти комбинации — дополнительные.
+/// Аппаратные клавиши громкости работают, пока включены в настройках;
+/// эти комбинации — дополнительные.
 enum HotkeyAction: String, CaseIterable, Codable, Identifiable, Sendable {
     case volumeUp
     case volumeDown

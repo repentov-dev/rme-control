@@ -209,6 +209,9 @@ final class VolumeKeyMonitor {
         default: return false
         }
 
+        // Переключатель в настройках: выключенные системные клавиши уходят в macOS,
+        // как будто RME Control их не перехватывает.
+        guard settings.interceptSystemVolumeKeys else { return false }
         guard canHandleKeys else { return false }
 
         if isKeyDown {

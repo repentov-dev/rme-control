@@ -617,6 +617,7 @@ main > section { padding-inline: var(--gutter); max-width: var(--measure); margi
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(24px, 4vw, 48px);
 }
+.new__list--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .new__row { border-top: 1px solid var(--line); padding-top: 22px; }
 .new__row h3 {
   font-size: clamp(1.5rem, 2.6vw, 2.1rem);

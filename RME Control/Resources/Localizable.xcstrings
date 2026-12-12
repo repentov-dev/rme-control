@@ -24848,88 +24848,6 @@
         }
       }
     },
-    "The physical volume and Mute keys always control the selected output. Choose what Mute does and how the output changes.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аппаратные клавиши громкости и Mute всегда управляют выбранным выходом. Выберите, что делает Mute и как меняется выход."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die physischen Lautstärke- und Mute-Tasten steuern immer den gewählten Ausgang. Legen Sie fest, was Mute tut und wie der Ausgang wechselt."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les touches Volume et Mute physiques contrôlent toujours la sortie sélectionnée. Choisissez ce que fait Mute et comment la sortie change."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las teclas físicas de volumen y Mute siempre controlan la salida seleccionada. Elija qué hace Mute y cómo cambia la salida."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I tasti fisici del volume e Mute controllano sempre l'uscita selezionata. Scegli cosa fa Mute e come cambia l'uscita."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As teclas físicas de volume e Mute controlam sempre a saída selecionada. Escolha o que faz o Mute e como muda a saída."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De fysieke volume- en Mute-toetsen bedienen altijd de geselecteerde uitgang. Kies wat Mute doet en hoe de uitgang wisselt."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fizyczne klawisze głośności i Mute zawsze sterują wybranym wyjściem. Wybierz, co robi Mute i jak zmienia się wyjście."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фізичні клавіші гучності й Mute завжди керують вибраним виходом. Виберіть, що робить Mute і як змінюється вихід."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fiziksel ses ve Mute tuşları her zaman seçili çıkışı denetler. Mute'un ne yaptığını ve çıkışın nasıl değiştiğini seçin."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "物理音量键和 Mute 键始终控制所选输出。选择 Mute 的作用以及输出的切换方式。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "物理的な音量キーと Mute キーは常に選択した出力を操作します。Mute の動作と出力の切り替え方法を選んでください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "물리 볼륨 키와 Mute 키는 항상 선택한 출력을 제어합니다. Mute의 동작과 출력 전환 방식을 선택하십시오."
-          }
-        }
-      }
-    },
     "When switching outputs with a shortcut, mute all outputs except the selected one.": {
       "localizations": {
         "ru": {
@@ -39850,6 +39768,252 @@
           "stringUnit": {
             "state": "translated",
             "value": "시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 허용하십시오."
+          }
+        }
+      }
+    },
+    "Choose what the physical volume and Mute keys control, and what Mute does.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите, чем управляют аппаратные клавиши громкости и Mute, и что делает Mute."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legen Sie fest, was die physischen Lautstärke- und Mute-Tasten steuern und was Mute bewirkt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez ce que contrôlent les touches Volume et Muet physiques, et ce que fait Muet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige qué controlan las teclas físicas de volumen y Mute, y qué hace Mute."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli cosa controllano i tasti fisici del volume e Mute e cosa fa Mute."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha o que as teclas físicas de volume e Mute controlam e o que o Mute faz."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies wat de fysieke volume- en Mute-toetsen bedienen en wat Mute doet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz, czym sterują fizyczne klawisze głośności i Mute oraz co robi Mute."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть, чим керують фізичні клавіші гучності й Mute і що робить Mute."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiziksel ses ve Mute tuşlarının neyi kontrol edeceğini ve Mute'un ne yapacağını seçin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择物理音量键和 Mute 键控制什么，以及 Mute 的作用。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物理的な音量キーと Mute キーが何を操作するか、Mute の動作を選択します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "물리 볼륨 키와 Mute 키가 무엇을 제어하는지, Mute의 동작을 선택하십시오."
+          }
+        }
+      }
+    },
+    "Use system volume keys": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать системные клавиши громкости"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systemlautstärketasten verwenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser les touches de volume système"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar las teclas de volumen del sistema"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa i tasti volume di sistema"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar as teclas de volume do sistema"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systeemvolumetoetsen gebruiken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Używaj systemowych klawiszy głośności"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використовувати системні клавіші гучності"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem ses tuşlarını kullan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用系统音量键"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム音量キーを使用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 볼륨 키 사용"
+          }
+        }
+      }
+    },
+    "The physical volume and Mute keys control the selected output instead of macOS.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аппаратные клавиши громкости и Mute управляют выбранным выходом вместо macOS."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die physischen Lautstärke- und Mute-Tasten steuern den gewählten Ausgang statt macOS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les touches Volume et Muet physiques contrôlent la sortie sélectionnée au lieu de macOS."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las teclas físicas de volumen y Mute controlan la salida seleccionada en lugar de macOS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tasti fisici del volume e Mute controllano l'uscita selezionata invece di macOS."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As teclas físicas de volume e Mute controlam a saída selecionada em vez do macOS."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De fysieke volume- en Mute-toetsen bedienen de geselecteerde uitgang in plaats van macOS."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fizyczne klawisze głośności i Mute sterują wybranym wyjściem zamiast macOS."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Апаратні клавіші гучності й Mute керують вибраним виходом замість macOS."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiziksel ses ve Mute tuşları seçili çıkışı macOS yerine kontrol eder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物理音量键和 Mute 键控制所选输出，而不是 macOS。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物理的な音量キーと Mute キーが macOS の代わりに選択した出力を操作します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "물리 볼륨 키와 Mute 키가 macOS 대신 선택한 출력을 제어합니다."
           }
         }
       }

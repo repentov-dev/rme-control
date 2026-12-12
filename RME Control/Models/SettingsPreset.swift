@@ -28,6 +28,9 @@ struct SettingsPreset: Codable, Identifiable, Equatable {
         /// Появилось вместе с Room EQ: в старых пресетах поля нет.
         var showOutputRoomEQ: Bool?
 
+        /// Появилось вместе с переключателем системных клавиш громкости:
+        /// в старых пресетах поля нет, и тогда текущее значение не меняется.
+        var interceptSystemVolumeKeys: Bool?
         var muteKeyAction: MuteKeyAction
         var volumeStepDB: Double
         var volumeKeyOutputID: UUID?

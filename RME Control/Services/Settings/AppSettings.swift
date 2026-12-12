@@ -55,6 +55,9 @@ final class AppSettings {
 
     // MARK: - Аппаратные клавиши
 
+    /// Перехватывать аппаратные клавиши громкости и Mute. Выключено — эти клавиши
+    /// остаются за macOS, а назначенные пользователем комбинации работают как обычно.
+    var interceptSystemVolumeKeys: Bool { didSet { storage.set(interceptSystemVolumeKeys, for: .interceptSystemVolumeKeys) } }
     var muteKeyAction: MuteKeyAction { didSet { storage.set(muteKeyAction.rawValue, for: .muteKeyAction) } }
     var volumeStepDB: Double { didSet { storage.set(volumeStepDB, for: .volumeStepDB) } }
     var volumeKeyOutputID: UUID? { didSet { storage.set(volumeKeyOutputID?.uuidString, for: .volumeKeyOutputID) } }
@@ -134,6 +137,7 @@ final class AppSettings {
         showOutputCompressor = storage.value(.showOutputCompressor, default: true)
         showOutputEQ = storage.value(.showOutputEQ, default: true)
         showOutputRoomEQ = storage.value(.showOutputRoomEQ, default: true)
+        interceptSystemVolumeKeys = storage.value(.interceptSystemVolumeKeys, default: true)
         muteKeyAction = MuteKeyAction(rawValue: storage.string(for: .muteKeyAction) ?? "") ?? .dim
         volumeStepDB = storage.value(.volumeStepDB, default: DefaultConfig.volumeStepDB)
         volumeKeyOutputID = storage.string(for: .volumeKeyOutputID).flatMap(UUID.init)
@@ -430,6 +434,9 @@ final class AppSettings {
         showOutputCompressor = s.showOutputCompressor
         showOutputEQ = s.showOutputEQ
         showOutputRoomEQ = s.showOutputRoomEQ ?? true
+        if let intercept = s.interceptSystemVolumeKeys {
+            interceptSystemVolumeKeys = intercept
+        }
         muteKeyAction = s.muteKeyAction
         volumeStepDB = s.volumeStepDB
         volumeKeyOutputID = s.volumeKeyOutputID
@@ -497,6 +504,7 @@ final class AppSettings {
             showOutputCompressor: showOutputCompressor,
             showOutputEQ: showOutputEQ,
             showOutputRoomEQ: showOutputRoomEQ,
+            interceptSystemVolumeKeys: interceptSystemVolumeKeys,
             muteKeyAction: muteKeyAction,
             volumeStepDB: volumeStepDB,
             volumeKeyOutputID: volumeKeyOutputID,
@@ -513,7 +521,7 @@ final class AppSettings {
             roomEQs: roomEQs.isEmpty ? nil : roomEQs,
             roomEQUserPresets: roomEQUserPresets,
             roomCorrectionPreferences: roomCorrectionPreferences,
-            version: 2,
+            version: 3,
             mixer: mixer
         )
     }
@@ -535,6 +543,7 @@ final class AppSettings {
         showOutputCompressor = true
         showOutputEQ = true
         showOutputRoomEQ = true
+        interceptSystemVolumeKeys = true
         muteKeyAction = .dim
         volumeStepDB = DefaultConfig.volumeStepDB
         volumeKeyOutputID = outputs.first?.id

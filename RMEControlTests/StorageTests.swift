@@ -12,7 +12,7 @@ final class StorageTests: XCTestCase {
             "speakerBOn", "dimOn", "monoOn", "phantom", "instrument",
             "showMuteButtons", "showSpeakerB", "showDim", "showMono",
             "showInputCompressor", "showInputEQ", "showOutputCompressor", "showOutputEQ",
-            "muteKeyAction", "volumeStepDB", "volumeKeyOutputID", "unmuteOnVolumeChange", "switchOutputWithArrowKeys", "muteOtherOutputsOnSwitch", "useFunctionKeys",
+            "interceptSystemVolumeKeys", "muteKeyAction", "volumeStepDB", "volumeKeyOutputID", "unmuteOnVolumeChange", "switchOutputWithArrowKeys", "muteOtherOutputsOnSwitch", "useFunctionKeys",
             "hotkeys",
             "setupCompleted",
             "watchDeviceConnection",
@@ -41,6 +41,7 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(settings.volumeStepDB, 2)
         XCTAssertEqual(settings.webServerPort, 8080)
         XCTAssertEqual(settings.muteKeyAction, .dim)
+        XCTAssertTrue(settings.interceptSystemVolumeKeys)
         XCTAssertTrue(settings.unmuteOnVolumeChange)
         XCTAssertFalse(settings.switchOutputWithArrowKeys)
         XCTAssertFalse(settings.muteOtherOutputsOnSwitch)
@@ -123,6 +124,19 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(settings.presets[0].snapshot.outputs[0].name, "Live Main")
     }
 
+    /// Пресет хранит и возвращает переключатель системных клавиш громкости.
+    func testPresetRestoresSystemVolumeKeySwitch() {
+        let t = TestStorage()
+        let settings = makeConfiguredSettings(t)
+        settings.interceptSystemVolumeKeys = false
+        settings.savePreset(named: "System keys")
+        settings.interceptSystemVolumeKeys = true
+
+        settings.apply(settings.presets[0])
+
+        XCTAssertFalse(settings.interceptSystemVolumeKeys)
+    }
+
     func testLegacyValuesAreMigrated() {
         let t = TestStorage()
         t.defaults.set(["Vocal", "Bass"], forKey: "inputNames")
@@ -169,18 +183,21 @@ final class StorageTests: XCTestCase {
         settings.volumeStepDB = 5
         settings.webServerPort = 9090
         settings.muteKeyAction = .mute
+        settings.interceptSystemVolumeKeys = false
         settings.updateOutput(settings.outputs[0].id) { $0.name = "Monitors" }
 
         XCTAssertFalse(t.defaults.bool(forKey: "showDim"))
         XCTAssertEqual(t.defaults.double(forKey: "volumeStepDB"), 5)
         XCTAssertEqual(t.defaults.integer(forKey: "webServerPort"), 9090)
         XCTAssertEqual(t.defaults.string(forKey: "muteKeyAction"), "mute")
+        XCTAssertEqual(t.defaults.object(forKey: "interceptSystemVolumeKeys") as? Bool, false)
 
         let reloaded = AppSettings(storage: t.storage)
         XCTAssertFalse(reloaded.showDim)
         XCTAssertEqual(reloaded.volumeStepDB, 5)
         XCTAssertEqual(reloaded.webServerPort, 9090)
         XCTAssertEqual(reloaded.muteKeyAction, .mute)
+        XCTAssertFalse(reloaded.interceptSystemVolumeKeys)
         XCTAssertEqual(reloaded.outputs[0].name, "Monitors")
     }
 

@@ -10,8 +10,16 @@ struct HotkeysSettingsSection: View {
         VStack(spacing: 16) {
             SettingsCard(
                 "Hardware keys",
-                subtitle: "The physical volume and Mute keys always control the selected output. Choose what Mute does and how the output changes."
+                subtitle: "Choose what the physical volume and Mute keys control, and what Mute does."
             ) {
+                SettingsToggleRow(
+                    title: "Use system volume keys",
+                    description: "The physical volume and Mute keys control the selected output instead of macOS.",
+                    isOn: viewModel.binding(\.interceptSystemVolumeKeys)
+                )
+
+                Divider()
+
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Mute key action")
                         .font(.callout)

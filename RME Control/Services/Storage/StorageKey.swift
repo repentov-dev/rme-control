@@ -34,6 +34,7 @@ enum StorageKey: String, CaseIterable {
     case showOutputRoomEQ = "showOutputRoomEQ"
 
     // MARK: Аппаратные клавиши
+    case interceptSystemVolumeKeys = "interceptSystemVolumeKeys"
     case muteKeyAction = "muteKeyAction"
     case volumeStepDB = "volumeStepDB"
     case volumeKeyOutputID = "volumeKeyOutputID"

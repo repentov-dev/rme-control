@@ -23,13 +23,10 @@ Works via Global OSC only with TotalMix 2.1+.
 - **Inputs** — quick access to +48V phantom power, Instrument mode (Inst), EQ and compressor on input channels.
 - **More** — always-on-top level meters, custom presets, customizable keyboard shortcuts and web-based remote control from a phone.
 
-## What's new in 4.0
+## What's new in 4.2
 
-1. **Room EQ fully carried over from TotalMix.** Nine bands per output, and the **Mix** and **Crossfeed** controls now live right inside the Room EQ window.
-2. **A large library of presets for the most popular headphones.** 25 brands, 80 models.
-3. **Correction system.** Measure both speakers, get left, right and stereo corrections and apply them to Room EQ. Save your own calibration presets; microphone calibration files are supported.
-
-Beta: the calibrator was tested on the Fireface 802 FS and may behave differently on other interfaces.
+1. **System volume keys switch.** Settings → Hotkeys → Use system volume keys. Turn it off to give the volume and Mute keys back to macOS; custom shortcuts keep working.
+2. **Fullscreen fix.** The menu bar popover and the volume, Mute, Dim and Mono notifications stay on screen in fullscreen instead of sliding off the top edge.
 
 <p align="center">
   <img src="docs/screenshots/measure.png?v=2" width="760" alt="Measure setup, Room EQ and the measurement result">
@@ -120,7 +117,8 @@ A failed run ends with `BUILD FAILED` and the compiler output above that line.
 - **Nothing happens and there is no icon in the menu bar** — check that the Mac runs macOS 14 or
   newer. An `.app` that was transferred outside a `.zip` can lose its executable bit: rebuild it,
   or ask for the `.zip`.
-- **The volume keys do nothing** — grant Accessibility in System Settings → Privacy & Security →
+- **The volume keys do nothing** — check that **Settings → Hotkeys → Use system volume keys** is on,
+  then grant Accessibility in System Settings → Privacy & Security →
   Accessibility → RME Control. The code signature changes with every rebuild, so the old
   permission has to be removed and granted again, then restart the app.
 - **No connection to TotalMix** — enable OSC in TotalMix FX (Options → Settings → OSC) and make
