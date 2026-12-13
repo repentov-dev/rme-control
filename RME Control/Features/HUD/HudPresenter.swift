@@ -23,6 +23,7 @@ final class HudPresenter {
     private var clipVisible = false
     private var dismissTimer: Timer?
     private var pendingShowWork: DispatchWorkItem?
+    private var mainPopoverMoveObserver: NSObjectProtocol?
 
     private var mainMaxContentHeight: CGFloat = 640
     private var mainOnToggleMeters: (() -> Void)?
@@ -59,6 +60,7 @@ final class HudPresenter {
     func toggleMainPopover() {
         guard let button = statusItem?.button else { return }
         if mainPopover?.isShown == true {
+            stopObservingMainPopoverMoves()
             mainPopover?.performClose(nil)
             return
         }
@@ -75,11 +77,13 @@ final class HudPresenter {
         mainPopover?.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         mainPopover?.contentViewController?.view.window?.makeKey()
 
-        // Если AppKit всё равно перевернул поповер над строкой меню, возвращаем
-        // его на экран. Проверяем следующим тиком, когда окно уже размещено.
+        // Если AppKit всё равно перевернул поповер или строка меню увела его
+        // за верхний край, возвращаем окно на экран.
         if let screen {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-                self?.correctMainPopoverPosition(on: screen, button: button, attempt: 0)
+                guard let self else { return }
+                self.observeMainPopoverMoves(on: screen)
+                self.correctMainPopoverPosition(on: screen)
             }
         }
     }
@@ -119,100 +123,97 @@ final class HudPresenter {
         return max(280, screen.visibleFrame.height - menuBarInset - margin)
     }
 
-    /// В полноэкранном режиме NSPopover иногда выбирает сторону над иконкой,
-    /// если не помещается снизу, и уезжает за верхний край. Уменьшаем максимальную
-    /// высоту — включается прокрутка, и поповер снова встаёт под строкой меню.
-    /// Внешний вид и размер в обычном режиме не меняются.
-    private func correctMainPopoverPosition(on screen: NSScreen, button: NSStatusBarButton, attempt: Int) {
+    /// В полноэкранном режиме NSPopover следует за иконкой, когда строка меню
+    /// прячется, и может уехать за верхний край. Если окно вышло за экран,
+    /// возвращаем его: верхняя кромка встаёт по верхнему краю экрана.
+    private func correctMainPopoverPosition(on screen: NSScreen) {
         guard let popover = mainPopover,
               popover.isShown,
               let window = popover.contentViewController?.view.window
         else { return }
 
-        let visible = screen.visibleFrame
-        let frame = window.frame
-        let overflow = max(frame.maxY - visible.maxY, visible.minY - frame.minY)
-        // Стрелка поповера может заходить в строку меню на несколько точек:
-        // это нормально и не требует вмешательства.
-        guard overflow > 16 else { return }
-
-        if attempt < 2 {
-            let nextHeight = max(280, mainMaxContentHeight - overflow - 8)
-            if nextHeight < mainMaxContentHeight {
-                mainMaxContentHeight = nextHeight
-                popover.animates = false
-                popover.close()
-
-                let replacement = makeMainPopover()
-                replacement.animates = false
-                replacement.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-                replacement.contentViewController?.view.window?.makeKey()
-                replacement.animates = true
-                mainPopover = replacement
-
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-                    self?.correctMainPopoverPosition(on: screen, button: button, attempt: attempt + 1)
-                }
-                return
-            }
-        }
-
-        // Высота уже минимальная: аккуратно сдвигаем окно в видимую область.
+        let bounds = screen.frame
+        var frame = window.frame
         var corrected = frame
-        if corrected.maxY > visible.maxY {
-            corrected.origin.y = visible.maxY - corrected.height
+
+        if corrected.maxY > bounds.maxY {
+            corrected.origin.y = bounds.maxY - corrected.height
         }
-        if corrected.minY < visible.minY {
-            corrected.origin.y = visible.minY
+        if corrected.minY < bounds.minY {
+            corrected.origin.y = bounds.minY
         }
-        if corrected.maxX > visible.maxX {
-            corrected.origin.x = visible.maxX - corrected.width
+        if corrected.maxX > bounds.maxX {
+            corrected.origin.x = bounds.maxX - corrected.width
         }
-        if corrected.minX < visible.minX {
-            corrected.origin.x = visible.minX
+        if corrected.minX < bounds.minX {
+            corrected.origin.x = bounds.minX
         }
         if corrected != frame {
             window.setFrame(corrected, display: true)
         }
     }
 
-    /// Показывает HUD под иконкой и возвращает его в видимую область, если
-    /// в полноэкранном режиме AppKit разместил окно над строкой меню.
-    /// Размер и вид HUD не меняются.
+    /// Строка меню в полноэкранном режиме прячется и уводит иконку вверх вместе
+    /// с поповером. Следим за перемещением окна и возвращаем его на экран.
+    private func observeMainPopoverMoves(on screen: NSScreen) {
+        stopObservingMainPopoverMoves()
+        guard let window = mainPopover?.contentViewController?.view.window else { return }
+        mainPopoverMoveObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didMoveNotification,
+            object: window,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            DispatchQueue.main.async {
+                self.correctMainPopoverPosition(on: screen)
+            }
+        }
+    }
+
+    private func stopObservingMainPopoverMoves() {
+        if let observer = mainPopoverMoveObserver {
+            NotificationCenter.default.removeObserver(observer)
+            mainPopoverMoveObserver = nil
+        }
+    }
+
+    /// Показывает HUD под иконкой. В полноэкранном режиме ставит его так,
+    /// чтобы стрелка касалась верхнего края экрана.
     private func presentHUD(_ popover: NSPopover, from button: NSStatusBarButton) {
         let screen = screenForStatusItem(button)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         guard let screen else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self, weak popover] in
             guard let self, let popover else { return }
-            self.keepPopoverOnScreen(popover, screen: screen)
+            self.positionHUDAtTop(of: popover, screen: screen)
         }
     }
 
-    /// Сдвигает готовый HUD в видимую область экрана. Высоту HUD не трогаем:
-    /// уведомления маленькие и всегда помещаются.
-    private func keepPopoverOnScreen(_ popover: NSPopover, screen: NSScreen) {
+    /// В fullscreen HUD не должен висеть ниже строки меню: стрелка уведомления
+    /// касается верхнего края экрана. В оконном режиме HUD остаётся там, куда
+    /// его поставил AppKit.
+    private func positionHUDAtTop(of popover: NSPopover, screen: NSScreen) {
         guard popover.isShown,
               let window = popover.contentViewController?.view.window
         else { return }
 
-        let visible = screen.visibleFrame
+        let fullScreen = isFullScreenPresentation(for: screen)
+        let bounds = fullScreen ? screen.frame : screen.visibleFrame
         var frame = window.frame
-        let overflow = max(frame.maxY - visible.maxY, visible.minY - frame.minY)
-        // Стрелка поповера может заходить в строку меню на несколько точек.
-        guard overflow > 16 else { return }
 
-        if frame.maxY > visible.maxY {
-            frame.origin.y = visible.maxY - frame.height
+        if fullScreen {
+            frame.origin.y = screen.frame.maxY - frame.height
+        } else if frame.maxY > bounds.maxY {
+            frame.origin.y = bounds.maxY - frame.height
         }
-        if frame.minY < visible.minY {
-            frame.origin.y = visible.minY
+        if frame.minY < bounds.minY {
+            frame.origin.y = bounds.minY
         }
-        if frame.maxX > visible.maxX {
-            frame.origin.x = visible.maxX - frame.width
+        if frame.maxX > bounds.maxX {
+            frame.origin.x = bounds.maxX - frame.width
         }
-        if frame.minX < visible.minX {
-            frame.origin.x = visible.minX
+        if frame.minX < bounds.minX {
+            frame.origin.x = bounds.minX
         }
         if frame != window.frame {
             window.setFrame(frame, display: true)
@@ -354,6 +355,7 @@ final class HudPresenter {
     func showOutputPickerHUD() {
         guard let button = statusItem?.button else { return }
         if mainPopover?.isShown == true {
+            stopObservingMainPopoverMoves()
             mainPopover?.close()
         }
         cancelPending()
@@ -376,6 +378,7 @@ final class HudPresenter {
 
     func closeAll() {
         cancelPending()
+        stopObservingMainPopoverMoves()
         mainPopover?.close()
         closeVolumeHUD()
         closeStatusHUD()
