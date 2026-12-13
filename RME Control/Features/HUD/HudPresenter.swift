@@ -193,15 +193,16 @@ final class HudPresenter {
     /// касается верхнего края экрана. В оконном режиме HUD остаётся там, куда
     /// его поставил AppKit.
     private func positionHUDAtTop(of popover: NSPopover, screen: NSScreen) {
-        guard popover.isShown,
+        guard let button = statusItem?.button,
+              popover.isShown,
               let window = popover.contentViewController?.view.window
         else { return }
 
-        let fullScreen = isFullScreenPresentation(for: screen)
-        let bounds = fullScreen ? screen.frame : screen.visibleFrame
+        let menuBarHidden = isMenuBarHidden(button: button, screen: screen)
+        let bounds = menuBarHidden ? screen.frame : screen.visibleFrame
         var frame = window.frame
 
-        if fullScreen {
+        if menuBarHidden {
             frame.origin.y = screen.frame.maxY - frame.height
         } else if frame.maxY > bounds.maxY {
             frame.origin.y = bounds.maxY - frame.height
@@ -218,6 +219,18 @@ final class HudPresenter {
         if frame != window.frame {
             window.setFrame(frame, display: true)
         }
+    }
+
+    /// В полноэкранном режиме строка меню уезжает за верхний край экрана.
+    /// `NSMenu.menuBarVisible` надёжнее presentation options: после активации
+    /// приложения они уже могут описывать RME Control, а не полный экран.
+    private func isMenuBarHidden(button: NSStatusBarButton, screen: NSScreen) -> Bool {
+        if !NSMenu.menuBarVisible() {
+            return true
+        }
+        guard let window = button.window, window.isVisible else { return true }
+        let barScreen = window.screen ?? screen
+        return window.frame.minY >= barScreen.frame.maxY - 1
     }
 
     /// Главный поповер: обычный вид, если контент помещается, иначе — с прокруткой.
