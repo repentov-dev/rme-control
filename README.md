@@ -25,10 +25,8 @@ Works via Global OSC only with TotalMix 2.1+.
 
 ## What's new in 4.3
 
-1. **Fullscreen popover.** The menu bar popover no longer follows the menu bar when it hides and stays on screen.
-2. **Notifications at the top edge.** The volume, Mute, Dim and Mono notifications sit with their arrow against the top edge of the screen.
-
-Also from 4.2: **Settings → Hotkeys → Use system volume keys** lets you return the volume and Mute keys to macOS.
+1. **System volume keys switch.** Settings → Hotkeys → Use system volume keys. Turn it off to give the volume and Mute keys back to macOS; custom shortcuts keep working.
+2. **Fullscreen fix.** The menu bar popover and the volume, Mute, Dim and Mono notifications stay on screen in fullscreen instead of sliding off the top edge.
 
 <p align="center">
   <img src="docs/screenshots/measure.png?v=2" width="760" alt="Measure setup, Room EQ and the measurement result">
