@@ -23,6 +23,31 @@ Works via Global OSC only with TotalMix 2.1+.
 - **Inputs** — quick access to +48V phantom power, Instrument mode (Inst), EQ and compressor on input channels.
 - **More** — always-on-top level meters, custom presets, customizable keyboard shortcuts and web-based remote control from a phone.
 
+## Floating volume widget (custom build)
+
+The original menu-bar volume indicator is still available. In **Settings → Volume Bar**,
+choose the floating widget instead to move or resize the volume display independently of
+the menu bar. The widget supports vertical and horizontal layouts, adjustable background
+transparency, and optional live stereo peak meters for the selected output.
+
+- **Meter theme:** Studio Classic, Modern macOS, Neon Studio, or Hardware LED (default).
+  All four retain the live peak readout, local peak hold and clipping indicators.
+- **Volume bar theme:** when using a horizontal widget with live meters turned off,
+  choose macOS Glass, Studio Blue, Ultra-Minimal, or Segmented Hardware Meter (default).
+  These display the selected volume setting, not the signal level.
+- Drag the header or speaker icon to move the widget, the bottom-right grip to resize it,
+  and the volume slider or track to adjust listening volume.
+
+The widget follows the output selected for keyboard volume control; adjustments to
+other outputs do not retarget it. For smooth live meters, enable **Send level data**
+and **Send changes**, and disable TotalMix's OSC **Peak hold** option. The widget has
+its own local peak hold. Enable **Defer full mixer sync** to reduce frequent full-state
+requests while the widget is visible; a full reconciliation still runs at least
+once per minute while connected. Quiet signals retain their last received level
+until the connection or meter route changes.
+
+This custom build is based on upstream RME Control 4.3 and is not an official upstream release.
+
 ## What's new in 4.3
 
 1. **System volume keys switch.** Settings → Hotkeys → Use system volume keys. Turn it off to give the volume and Mute keys back to macOS; custom shortcuts keep working.
@@ -80,7 +105,9 @@ The app talks Global OSC and listens on fixed ports. In TotalMix FX 2.1 or newer
 2. Open **Options → Mixer Settings → OSC** and set **Compatibility (Mode)** to **Global OSC**.
 3. Turn on **Send Status**.
 4. Turn on **Send level data**.
-5. Turn on **Peak hold**.
+5. Turn on **Peak hold** for the original menu-bar mode; turn it off for the
+   floating live widget, which provides its own peak hold. Enable **Send changes**
+   for the widget's live feedback.
 6. Turn on **Send all data on start**.
 
 ### The app
