@@ -8,6 +8,7 @@ import SwiftUI
 @MainActor
 final class HudPresenter {
     private let viewModel: MixerViewModel
+    private let volumeBar: VolumeBarController
     private weak var statusItem: NSStatusItem?
     private var mainPopover: NSPopover?
     private var volumePopover: NSPopover?
@@ -38,8 +39,9 @@ final class HudPresenter {
     private static let outputPickerHUDDuration: TimeInterval = 2.0
     private static let showDelay: TimeInterval = 0.1
 
-    init(viewModel: MixerViewModel) {
+    init(viewModel: MixerViewModel, volumeBar: VolumeBarController) {
         self.viewModel = viewModel
+        self.volumeBar = volumeBar
     }
 
     /// Создаёт главный поповер и привязывает все HUD к кнопке статус-бара.
@@ -128,29 +130,10 @@ final class HudPresenter {
     /// возвращаем его: верхняя кромка встаёт по верхнему краю экрана.
     private func correctMainPopoverPosition(on screen: NSScreen) {
         guard let popover = mainPopover,
-              popover.isShown,
-              let window = popover.contentViewController?.view.window
+              popover.isShown
         else { return }
 
-        let bounds = screen.frame
-        var frame = window.frame
-        var corrected = frame
-
-        if corrected.maxY > bounds.maxY {
-            corrected.origin.y = bounds.maxY - corrected.height
-        }
-        if corrected.minY < bounds.minY {
-            corrected.origin.y = bounds.minY
-        }
-        if corrected.maxX > bounds.maxX {
-            corrected.origin.x = bounds.maxX - corrected.width
-        }
-        if corrected.minX < bounds.minX {
-            corrected.origin.x = bounds.minX
-        }
-        if corrected != frame {
-            window.setFrame(corrected, display: true)
-        }
+        positionHUDAtTop(of: popover, screen: screen)
     }
 
     /// Строка меню в полноэкранном режиме прячется и уводит иконку вверх вместе
@@ -158,15 +141,15 @@ final class HudPresenter {
     private func observeMainPopoverMoves(on screen: NSScreen) {
         stopObservingMainPopoverMoves()
         guard let window = mainPopover?.contentViewController?.view.window else { return }
+        let correctPosition: @MainActor @Sendable () -> Void = { [weak self] in
+            self?.correctMainPopoverPosition(on: screen)
+        }
         mainPopoverMoveObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.didMoveNotification,
             object: window,
             queue: .main
-        ) { [weak self] _ in
-            guard let self else { return }
-            DispatchQueue.main.async {
-                self.correctMainPopoverPosition(on: screen)
-            }
+        ) { _ in
+            DispatchQueue.main.async { correctPosition() }
         }
     }
 
@@ -177,60 +160,56 @@ final class HudPresenter {
         }
     }
 
-    /// Показывает HUD под иконкой. В полноэкранном режиме ставит его так,
-    /// чтобы стрелка касалась верхнего края экрана.
+    /// Keep all menu-bar alerts anchored below the menu bar, including when
+    /// AppKit reports a temporarily hidden menu bar on an inactive display.
     private func presentHUD(_ popover: NSPopover, from button: NSStatusBarButton) {
         let screen = screenForStatusItem(button)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         guard let screen else { return }
+        positionHUDAtTop(of: popover, screen: screen)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self, weak popover] in
             guard let self, let popover else { return }
             self.positionHUDAtTop(of: popover, screen: screen)
         }
     }
 
-    /// В fullscreen HUD не должен висеть ниже строки меню: стрелка уведомления
-    /// касается верхнего края экрана. В оконном режиме HUD остаётся там, куда
-    /// его поставил AppKit.
     private func positionHUDAtTop(of popover: NSPopover, screen: NSScreen) {
         guard let button = statusItem?.button,
               popover.isShown,
               let window = popover.contentViewController?.view.window
         else { return }
 
-        let menuBarHidden = isMenuBarHidden(button: button, screen: screen)
-        let bounds = menuBarHidden ? screen.frame : screen.visibleFrame
-        var frame = window.frame
-
-        if menuBarHidden {
-            frame.origin.y = screen.frame.maxY - frame.height
-        } else if frame.maxY > bounds.maxY {
-            frame.origin.y = bounds.maxY - frame.height
+        let barHeight = max(NSStatusBar.system.thickness, screen.safeAreaInsets.top)
+        let anchor: NSRect?
+        if let buttonWindow = button.window, buttonWindow.isVisible {
+            anchor = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))
+        } else {
+            anchor = nil
         }
-        if frame.minY < bounds.minY {
-            frame.origin.y = bounds.minY
-        }
-        if frame.maxX > bounds.maxX {
-            frame.origin.x = bounds.maxX - frame.width
-        }
-        if frame.minX < bounds.minX {
-            frame.origin.x = bounds.minX
-        }
+        let frame = Self.menuBarHUDFrame(window.frame, screen: screen.frame,
+                                         visible: screen.visibleFrame,
+                                         barHeight: barHeight, anchor: anchor)
         if frame != window.frame {
             window.setFrame(frame, display: true)
         }
     }
 
-    /// В полноэкранном режиме строка меню уезжает за верхний край экрана.
-    /// `NSMenu.menuBarVisible` надёжнее presentation options: после активации
-    /// приложения они уже могут описывать RME Control, а не полный экран.
-    private func isMenuBarHidden(button: NSStatusBarButton, screen: NSScreen) -> Bool {
-        if !NSMenu.menuBarVisible() {
-            return true
+    /// The menu-bar reservation is honored even if visibleFrame temporarily
+    /// includes the menu bar. Keep AppKit's horizontal icon alignment.
+    static func menuBarHUDFrame(_ frame: NSRect, screen: NSRect, visible: NSRect,
+                                barHeight: CGFloat, anchor: NSRect?) -> NSRect {
+        var top = min(visible.maxY, screen.maxY - barHeight)
+        if let anchor, anchor.intersects(screen), anchor.minY >= screen.maxY - barHeight * 2 {
+            top = min(top, anchor.minY)
         }
-        guard let window = button.window, window.isVisible else { return true }
-        let barScreen = window.screen ?? screen
-        return window.frame.minY >= barScreen.frame.maxY - 1
+        var corrected = frame
+        corrected.origin.y = min(frame.minY, top - frame.height)
+        // Don't move an alert back over the menu bar if it is too tall to fit.
+        if corrected.minY < visible.minY && frame.height <= top - visible.minY {
+            corrected.origin.y = visible.minY
+        }
+        corrected.origin.x = max(visible.minX, min(frame.minX, visible.maxX - frame.width))
+        return corrected
     }
 
     /// Главный поповер: обычный вид, если контент помещается, иначе — с прокруткой.
@@ -261,11 +240,17 @@ final class HudPresenter {
     ///   которые приходят из TotalMix, чтобы HUD успевал появиться во время перетаскивания фейдера.
     func showVolumeHUD(outputID: UUID, immediate: Bool = false) {
         guard mainPopover?.isShown != true, let button = statusItem?.button else { return }
+        if volumeBar.isEnabled && outputID != viewModel.volumeKeyOutputID { return }
         cancelPending()
         closeStatusHUD()
         closeDimMonoPopover()
         closeOutputPickerHUD()
 
+        if volumeBar.isEnabled {
+            volumePopover?.close()
+            volumeBar.show(outputID: outputID)
+            return
+        }
         let vp = volumePopover(for: outputID)
         if !vp.isShown {
             if immediate {
@@ -376,6 +361,10 @@ final class HudPresenter {
         closeStatusHUD()
         closeDimMonoPopover()
 
+        // Show the new selected output in the widget immediately, even if its
+        // panel was hidden. The normal output-picker alert is retained.
+        volumeBar.showSelectedOutput()
+
         if outputPickerPopover == nil {
             outputPickerPopover = makePopover(OutputPickerHUDView(viewModel: viewModel), behavior: .applicationDefined)
         }
@@ -474,6 +463,7 @@ final class HudPresenter {
     }
 
     private func closeVolumeHUD() {
+        volumeBar.hideTransient()
         if volumePopover?.isShown == true { volumePopover?.close() }
     }
 

@@ -40017,6 +40017,222 @@
           }
         }
       }
+    },
+    "0 dB": {
+      "extractionState": "manual"
+    },
+    "0 dBFS": {
+      "extractionState": "manual"
+    },
+    "After 3 seconds": {
+      "extractionState": "manual"
+    },
+    "After 5 seconds": {
+      "extractionState": "manual"
+    },
+    "Always show widget": {
+      "extractionState": "manual"
+    },
+    "Audio metering": {
+      "extractionState": "manual"
+    },
+    "Auto-hide delay": {
+      "extractionState": "manual"
+    },
+    "Background transparency": {
+      "extractionState": "manual"
+    },
+    "CLIP": {
+      "extractionState": "manual"
+    },
+    "Choose the original menu bar popover or a floating, draggable widget.": {
+      "extractionState": "manual"
+    },
+    "Clear clipping indicators": {
+      "extractionState": "manual"
+    },
+    "Click the red CLIP indicator to clear it. Meter readings require live TotalMix OSC level messages.": {
+      "extractionState": "manual"
+    },
+    "Clipping indicator": {
+      "extractionState": "manual"
+    },
+    "Clipping reset": {
+      "extractionState": "manual"
+    },
+    "Customize the floating LED volume bar and live audio meters.": {
+      "extractionState": "manual"
+    },
+    "Defer full mixer sync": {
+      "extractionState": "manual"
+    },
+    "Display style": {
+      "extractionState": "manual"
+    },
+    "Drag the title or speaker icon to move the widget. Drag its lower-right corner to resize. Right-click the title to finish customizing.": {
+      "extractionState": "manual"
+    },
+    "Drag to move": {
+      "extractionState": "manual"
+    },
+    "Drag to resize": {
+      "extractionState": "manual"
+    },
+    "Floating volume widget": {
+      "extractionState": "manual"
+    },
+    "For responsive live meters, enable level data and Send changes in TotalMix OSC settings, and disable its OSC Peak Hold. The widget has its own independent peak hold.": {
+      "extractionState": "manual"
+    },
+    "Hardware LED": {
+      "extractionState": "manual"
+    },
+    "Hardware inputs": {
+      "extractionState": "manual"
+    },
+    "Hold the highest recent signal level before it falls.": {
+      "extractionState": "manual"
+    },
+    "Horizontal": {
+      "extractionState": "manual"
+    },
+    "IN": {
+      "extractionState": "manual"
+    },
+    "Incoming meter updates": {
+      "extractionState": "manual"
+    },
+    "Keep the widget visible even when the volume is not changing.": {
+      "extractionState": "manual"
+    },
+    "L": {
+      "extractionState": "manual"
+    },
+    "Left meter": {
+      "extractionState": "manual"
+    },
+    "Manual reset": {
+      "extractionState": "manual"
+    },
+    "Meter source": {
+      "extractionState": "manual"
+    },
+    "Meter theme": {
+      "extractionState": "manual"
+    },
+    "Modern macOS": {
+      "extractionState": "manual"
+    },
+    "Neon Studio": {
+      "extractionState": "manual"
+    },
+    "No output": {
+      "extractionState": "manual"
+    },
+    "None": {
+      "extractionState": "manual"
+    },
+    "Only the widget background fades; bars and text stay visible.": {
+      "extractionState": "manual"
+    },
+    "Orientation": {
+      "extractionState": "manual"
+    },
+    "Original menu bar": {
+      "extractionState": "manual"
+    },
+    "PEAK": {
+      "extractionState": "manual"
+    },
+    "PEAK dBFS": {
+      "extractionState": "manual"
+    },
+    "Peak hold": {
+      "extractionState": "manual"
+    },
+    "Peak hold duration": {
+      "extractionState": "manual"
+    },
+    "Preview / customize": {
+      "extractionState": "manual"
+    },
+    "R": {
+      "extractionState": "manual"
+    },
+    "Reduce full-state requests while live meters are visible (up to 60 seconds between refreshes). Requires TotalMix OSC Send changes to be enabled.": {
+      "extractionState": "manual"
+    },
+    "Reset position and size": {
+      "extractionState": "manual"
+    },
+    "Right meter": {
+      "extractionState": "manual"
+    },
+    "Segmented Hardware Meter": {
+      "extractionState": "manual"
+    },
+    "Selected output": {
+      "extractionState": "manual"
+    },
+    "Show a red indicator when TotalMix reports full scale.": {
+      "extractionState": "manual"
+    },
+    "Show live meters": {
+      "extractionState": "manual"
+    },
+    "Signal level in dBFS is separate from the volume setting in dB.": {
+      "extractionState": "manual"
+    },
+    "Studio Blue": {
+      "extractionState": "manual"
+    },
+    "Studio Classic": {
+      "extractionState": "manual"
+    },
+    "The widget follows the output selected for keyboard volume control. Other outputs can still be adjusted in TotalMix.": {
+      "extractionState": "manual"
+    },
+    "Turn off to display only the volume slider.": {
+      "extractionState": "manual"
+    },
+    "Ultra-Minimal": {
+      "extractionState": "manual"
+    },
+    "VOLUME": {
+      "extractionState": "manual"
+    },
+    "VOLUME dB": {
+      "extractionState": "manual"
+    },
+    "Vertical": {
+      "extractionState": "manual"
+    },
+    "Volume": {
+      "extractionState": "manual"
+    },
+    "Volume Bar": {
+      "extractionState": "manual"
+    },
+    "Volume bar theme": {
+      "extractionState": "manual"
+    },
+    "Volume display": {
+      "extractionState": "manual"
+    },
+    "dB": {
+      "extractionState": "manual"
+    },
+    "dBFS": {
+      "extractionState": "manual"
+    },
+    "macOS Glass": {
+      "extractionState": "manual"
+    },
+    "−60": {
+      "extractionState": "manual"
+    },
+    "−∞": {
+      "extractionState": "manual"
     }
   },
   "version": "1.0"

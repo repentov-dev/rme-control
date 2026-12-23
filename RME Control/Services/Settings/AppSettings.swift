@@ -78,6 +78,9 @@ final class AppSettings {
 
     /// Переназначенные комбинации; ключ — `HotkeyAction.rawValue`.
     /// Пустой словарь означает «всё по умолчанию».
+    var volumeBar: VolumeBarPreferences { didSet { storage.setEncodable(volumeBar, for: .volumeBar) } }
+    var volumeBarFrames: [String: VolumeBarFrame] { didSet { storage.setEncodable(volumeBarFrames, for: .volumeBarFrames) } }
+
     var hotkeys: [String: Hotkey] { didSet { storage.setEncodable(hotkeys, for: .hotkeys) } }
 
     /// Пока в настройках записывается комбинация, глобальный перехват клавиш
@@ -121,6 +124,8 @@ final class AppSettings {
 
     init(storage: StorageProtocol) {
         self.storage = storage
+        volumeBar = storage.decodable(VolumeBarPreferences.self, for: .volumeBar) ?? VolumeBarPreferences()
+        volumeBarFrames = storage.decodable([String: VolumeBarFrame].self, for: .volumeBarFrames) ?? [:]
         let migrator = StorageMigrator(storage: storage)
 
         speakerBAddress = migrator.speakerBAddress()
@@ -527,6 +532,8 @@ final class AppSettings {
     }
 
     func resetToDefaults() {
+        volumeBar = VolumeBarPreferences()
+        volumeBarFrames = [:]
         speakerBAddress = OSCAddress.Defaults.speakerB
         dimAddress = OSCAddress.Defaults.dim
         monoAddress = OSCAddress.Defaults.mono

@@ -211,6 +211,11 @@ final class MixerService {
         osc.send(OSCAddress.requestAll, 1.0)
     }
 
+    /// Lightweight Global OSC status probe (not a request for mixer parameters).
+    func requestStatus() {
+        osc.send(OSCAddress.requestStatus, 1.0)
+    }
+
     // MARK: - Команды: входы
 
     func togglePhantom(inputID: UUID) {
@@ -796,6 +801,24 @@ final class MixerService {
     }
 
     func handleOSCFloat(_ address: String, _ value: Float) {
+        // Meter traffic is continuous and can include hundreds of unconfigured channels.
+        // Dispatch it before control, dynamics, EQ and Room EQ address matching.
+        if address.hasPrefix(OSCAddress.levelInputPrefix) {
+            if let input = settings.inputs.first(where: { address == $0.resolvedLevelAddress }) {
+                let level = Double(value)
+                if level >= 0 { clipTrigger.send(input.id) }
+                state.updateLevel(level, for: input.id)
+            }
+            return
+        }
+        if address.hasPrefix(OSCAddress.levelOutputPrefix) {
+            if let output = settings.outputs.first(where: { address == $0.resolvedLevelAddress }) {
+                state.updateOutputLevel(Double(value), for: output.id)
+            }
+            return
+        }
+        // Playback meter messages are not consumed by the mixer state.
+        if address.hasPrefix("/level/") { return }
         if address.lowercased().hasPrefix("/output/"), address.lowercased().hasSuffix("/mute") {
             let parts = address.split(separator: "/")
             if parts.count == 3, let channel = Int(parts[1]) {
@@ -869,20 +892,6 @@ final class MixerService {
             if handleRoomEQ(address, base: base, value: value) {
                 return
             }
-        }
-
-        for input in settings.inputs where address == input.resolvedLevelAddress {
-            let level = Double(value)
-            if level >= 0 {
-                clipTrigger.send(input.id)
-            }
-            state.updateLevel(level, for: input.id)
-            return
-        }
-
-        for output in settings.outputs where address == output.resolvedLevelAddress {
-            state.updateOutputLevel(Double(value), for: output.id)
-            return
         }
 
         for send in settings.sends {

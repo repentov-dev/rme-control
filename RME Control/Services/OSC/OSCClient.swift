@@ -62,6 +62,10 @@ final class OSCClient: OSCSending {
     var onString: ((String, String) -> Void)?
     /// Любое разобранное входящее или отправленное сообщение — для OSC-монитора.
     var onActivity: ((OSCActivity) -> Void)?
+    // Avoid allocating IDs, dates and formatted strings for every meter packet
+    // when the diagnostic monitor is closed.
+    var shouldRecordActivity: (() -> Bool)?
+    private var recordsActivity: Bool { onActivity != nil && (shouldRecordActivity?() ?? true) }
     /// Каждое входящее сообщение целиком. Нужен сканеру каналов: ему важны
     /// адреса, которых ещё нет в настройках (`/input/21/name` и т. п.).
     var onMessage: ((_ address: String, _ floatValue: Float?, _ stringValue: String?) -> Void)?
@@ -150,17 +154,18 @@ final class OSCClient: OSCSending {
     }
 
     private func handle(packet: [UInt8]) {
+        let record = recordsActivity
         for msg in OSCCodec.parsePacket(packet) {
             lastReceiveTime = Date()
             onMessage?(msg.address, msg.floatValue, msg.stringValue)
             if let f = msg.floatValue {
-                onActivity?(OSCActivity(direction: .incoming, address: msg.address, floatValue: f))
+                if record { onActivity?(OSCActivity(direction: .incoming, address: msg.address, floatValue: f)) }
                 onFloat?(msg.address, f)
             } else if let s = msg.stringValue {
-                onActivity?(OSCActivity(direction: .incoming, address: msg.address, stringValue: s))
+                if record { onActivity?(OSCActivity(direction: .incoming, address: msg.address, stringValue: s)) }
                 onString?(msg.address, s)
             } else {
-                onActivity?(OSCActivity(direction: .incoming, address: msg.address))
+                if record { onActivity?(OSCActivity(direction: .incoming, address: msg.address)) }
             }
         }
     }
@@ -168,7 +173,7 @@ final class OSCClient: OSCSending {
     // MARK: - Отправка
 
     func send(_ address: String, _ value: Float) {
-        onActivity?(OSCActivity(direction: .outgoing, address: address, floatValue: value))
+        if recordsActivity { onActivity?(OSCActivity(direction: .outgoing, address: address, floatValue: value)) }
         let packet = [UInt8](OSCCodec.encode(address: address, value: value))
         guard prepareAddress() else {
             // Имя хоста резолвится в фоне; отправим последний пакет, когда адрес будет готов.

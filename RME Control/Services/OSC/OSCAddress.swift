@@ -4,6 +4,7 @@ import Foundation
 enum OSCAddress {
     /// Запрос полного состояния у TotalMix.
     static let requestAll = "/sendall"
+    static let requestStatus = "/sendstate"
     /// Имя подключённого устройства (строка).
     static let deviceStatus = "/status/device"
     /// Признак, что аудиоинтерфейс подключён (1/0).
