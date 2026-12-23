@@ -13,13 +13,16 @@ final class ConnectionMonitor {
     private let state: MixerState
     private let lastReceiveTime: @MainActor () -> Date
     private let onConnected: @MainActor () -> Void
+    private let onIdle: @MainActor () -> Void
     private var timer: Timer?
 
-    init(settings: AppSettings, state: MixerState, lastReceiveTime: @escaping @MainActor () -> Date, onConnected: @escaping @MainActor () -> Void) {
+    init(settings: AppSettings, state: MixerState, lastReceiveTime: @escaping @MainActor () -> Date, onConnected: @escaping @MainActor () -> Void,
+         onIdle: @escaping @MainActor () -> Void = {}) {
         self.settings = settings
         self.state = state
         self.lastReceiveTime = lastReceiveTime
         self.onConnected = onConnected
+        self.onIdle = onIdle
     }
 
     func start() {
@@ -35,7 +38,11 @@ final class ConnectionMonitor {
     }
 
     func update() {
-        let totalMixAlive = Date().timeIntervalSince(lastReceiveTime()) < Self.aliveTimeout
+        let receiveAge = Date().timeIntervalSince(lastReceiveTime())
+        let totalMixAlive = receiveAge < Self.aliveTimeout
+        // Give an otherwise idle connection a chance to answer a lightweight
+        // status request before the normal three-second timeout.
+        if state.isConnected && receiveAge >= 1.5 { onIdle() }
         let deviceOffline = settings.watchDeviceConnection && totalMixAlive && !state.devicePresent
         if state.deviceOffline != deviceOffline {
             state.deviceOffline = deviceOffline
