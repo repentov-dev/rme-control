@@ -29,6 +29,7 @@ final class AppCoordinator {
 
     private let mixerViewModel: MixerViewModel
     private let hud: HudPresenter
+    private let volumeBar: VolumeBarController
     private let statusBar = StatusBarController()
     private let windows: WindowManager
 
@@ -70,6 +71,7 @@ final class AppCoordinator {
         self.webServer = webServer
         self.totalMix = totalMix
         self.mixerViewModel = mixerViewModel
+        osc.shouldRecordActivity = { oscMonitor.isEnabled }
         osc.onActivity = { activity in
             oscMonitor.record(activity)
         }
@@ -77,15 +79,28 @@ final class AppCoordinator {
             settings: settings,
             state: state,
             lastReceiveTime: { [weak osc] in osc?.lastReceiveTime ?? .distantPast },
-            onConnected: { [weak mixer] in mixer?.requestState() }
+            onConnected: { [weak mixer] in mixer?.requestState() },
+            onIdle: { [weak mixer] in
+                // Status-only probe avoids a full mixer dump during quiet
+                // passages where change-only metering sends no new samples.
+                guard settings.volumeBar.style == .widget, settings.volumeBar.showLiveMeters,
+                      settings.volumeBar.deferPeriodicMixerSync else { return }
+                mixer?.requestStatus()
+            }
         )
         keyMonitor = VolumeKeyMonitor(settings: settings, state: state, mixer: mixer, totalMix: totalMix)
-        hud = HudPresenter(viewModel: mixerViewModel)
+        let volumeBar = VolumeBarController(settings: settings, viewModel: mixerViewModel)
+        self.volumeBar = volumeBar
+        hud = HudPresenter(viewModel: mixerViewModel, volumeBar: volumeBar)
         windows = WindowManager(
             mixerViewModel: mixerViewModel,
             oscMonitor: oscMonitor,
-            makeSettingsViewModel: {
-                SettingsViewModel(settings: settings, mixer: mixer, osc: osc, webServer: webServer)
+            makeSettingsViewModel: { [weak volumeBar] in
+                let vm = SettingsViewModel(settings: settings, mixer: mixer, osc: osc, webServer: webServer)
+                vm.onPreviewVolumeBar = { [weak volumeBar] in volumeBar?.preview() }
+                vm.onResetVolumeBarLayout = { [weak volumeBar] in volumeBar?.resetLayout() }
+                vm.volumeBarMeterStatus = { [weak volumeBar] in volumeBar?.meterStatus() ?? "Unavailable" }
+                return vm
             },
             makeChannelDiscoveryViewModel: {
                 ChannelDiscoveryViewModel(scanner: channelScanner, mixer: mixer, settings: settings)
@@ -142,6 +157,7 @@ final class AppCoordinator {
             }
         }
 
+        volumeBar.start()
         bindDeviceEvents()
         bindStateHUD()
         bindOSC()
@@ -151,6 +167,12 @@ final class AppCoordinator {
         syncTimer = Timer.scheduledTimer(withTimeInterval: Self.stateSyncInterval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, self.state.isConnected else { return }
+                // /sendall floods TotalMix and the OSC receiver with control
+                // parameters. Prefer reconciliation when the widget is hidden,
+                // but never defer indefinitely: missed UDP updates must recover.
+                // Startup/reconnect/manual syncs stay intact.
+                guard !self.volumeBar.shouldDeferPeriodicSync else { return }
+                self.volumeBar.notePeriodicSync()
                 self.mixer.requestState()
             }
         }
@@ -177,6 +199,7 @@ final class AppCoordinator {
         osc.stopListening()
         webServer.stop()
         hud.closeAll()
+        volumeBar.stop()
         windows.closeCompressor()
         windows.closeEQ()
         windows.closeOSCMonitor()
@@ -237,6 +260,10 @@ final class AppCoordinator {
     /// так Dim из того же пакета TotalMix успевает отменить его без видимой задержки.
     private func scheduleVolumeHUD(outputID: UUID) {
         guard !stateHUDSuppressed, Date() >= suppressVolumeHUDUntil else { return }
+        // Ignore unrelated OSC fader changes before they can cancel a pending
+        // HUD update for the currently selected output in widget mode.
+        guard settings.volumeBar.acceptsVolumeHUD(outputID: outputID,
+                                                   selectedOutputID: settings.volumeKeyOutput?.id) else { return }
         pendingVolumeHUD?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self, !self.stateHUDSuppressed, Date() >= self.suppressVolumeHUDUntil else { return }
@@ -257,6 +284,7 @@ final class AppCoordinator {
     private func bindOSC() {
         osc.onFloat = { [weak self] address, value in
             guard let self else { return }
+            self.volumeBar.receiveLevel(address: address, value: value)
             self.mixer.handleOSCFloat(address, value)
             if !self.didInitialSync {
                 self.didInitialSync = true
@@ -275,9 +303,9 @@ final class AppCoordinator {
 
     private func bindKeyMonitor() {
         keyMonitor.start()
-        keyMonitor.onVolumeChanged = { [weak self] in
-            guard let self, let id = self.settings.volumeKeyOutput?.id else { return }
-            self.hud.showVolumeHUD(outputID: id, immediate: true)
+        keyMonitor.onVolumeChanged = { [weak self] id in
+            // Display the very same output that received the keyboard command.
+            self?.hud.showVolumeHUD(outputID: id, immediate: true)
         }
         keyMonitor.onMuteChanged = { [weak self] in
             self?.hud.updateDimMonoHUD(kind: .mute)

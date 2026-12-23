@@ -62,6 +62,8 @@ struct SettingsView: View {
             GeneralSettingsSection(viewModel: viewModel)
         case .menuBar:
             MenuBarSettingsSection(viewModel: viewModel)
+        case .volumeBar:
+            VolumeBarSettingsSection(viewModel: viewModel)
         case .keyboard:
             HotkeysSettingsSection(viewModel: viewModel)
         case .channels:
@@ -87,6 +89,7 @@ struct SettingsView: View {
 enum SettingsPage: String, CaseIterable, Identifiable {
     case general
     case menuBar
+    case volumeBar
     case keyboard
     case channels
     case connection
@@ -100,6 +103,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "General"
         case .menuBar: return "Menu Bar Panel"
+        case .volumeBar: return "Volume Bar"
         case .keyboard: return "Hotkeys"
         case .channels: return "Routing"
         case .connection: return "Connection"
@@ -115,6 +119,8 @@ enum SettingsPage: String, CaseIterable, Identifiable {
             return "Language and startup behaviour."
         case .menuBar:
             return "What appears when you click the RME Control icon in the menu bar."
+        case .volumeBar:
+            return "Customize the floating LED volume bar and live audio meters."
         case .keyboard:
             return "Global keyboard shortcuts and the behaviour of the hardware keys."
         case .channels:
@@ -134,6 +140,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "gearshape"
         case .menuBar: return "menubar.rectangle"
+        case .volumeBar: return "slider.vertical.3"
         case .keyboard: return "keyboard"
         case .channels: return "slider.horizontal.3"
         case .connection: return "network"

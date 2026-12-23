@@ -19,6 +19,15 @@ final class SettingsViewModel {
     @ObservationIgnored private let mixer: MixerService
     @ObservationIgnored private let osc: OSCClient
     @ObservationIgnored private let webServer: WebServer
+    @ObservationIgnored var onPreviewVolumeBar: (() -> Void)?
+    @ObservationIgnored var onResetVolumeBarLayout: (() -> Void)?
+    @ObservationIgnored var volumeBarMeterStatus: (() -> String)?
+    var volumeBar: VolumeBarPreferences { settings.volumeBar }
+    func volumeBarBinding<Value>(_ keyPath: WritableKeyPath<VolumeBarPreferences, Value>) -> Binding<Value> {
+        Binding(get: { self.settings.volumeBar[keyPath: keyPath] },
+                set: { self.settings.volumeBar[keyPath: keyPath] = $0 })
+    }
+
     @ObservationIgnored var onOpenOSCMonitor: (() -> Void)?
     @ObservationIgnored var onOpenChannelDiscovery: (() -> Void)?
     /// Открывает окно Room EQ для выхода (окно создаёт WindowManager).

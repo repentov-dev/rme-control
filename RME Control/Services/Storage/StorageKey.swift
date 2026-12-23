@@ -45,6 +45,8 @@ enum StorageKey: String, CaseIterable {
 
     // MARK: Настраиваемые горячие клавиши (JSON: действие → комбинация)
     case hotkeys = "hotkeys"
+    case volumeBar = "volumeBar"
+    case volumeBarFrames = "volumeBarFrames"
 
     // MARK: Первый запуск
     case setupCompleted = "setupCompleted"

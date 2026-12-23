@@ -27,7 +27,7 @@ final class VolumeKeyMonitor {
     private let mixer: MixerService
     private let totalMix: TotalMixDetector
 
-    var onVolumeChanged: (() -> Void)?
+    var onVolumeChanged: ((UUID) -> Void)?
     var onMuteChanged: (() -> Void)?
     var onVolumeKeyOutputChanged: (() -> Void)?
 
@@ -270,10 +270,10 @@ final class VolumeKeyMonitor {
         switch action {
         case .up:
             mixer.stepVolume(outputID: outputID, byDB: settings.volumeStepDB)
-            onVolumeChanged?()
+            onVolumeChanged?(outputID)
         case .down:
             mixer.stepVolume(outputID: outputID, byDB: -settings.volumeStepDB)
-            onVolumeChanged?()
+            onVolumeChanged?(outputID)
         case .mute:
             if settings.muteKeyAction == .dim {
                 mixer.toggleDim()
